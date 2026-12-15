@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peach Plan</title>
+<meta name="description" content="Three lifts a week, with a 10-minute coach that talks you through every rep.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f3f1f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16111b" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Peach Plan">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one phone-width column. Week strip on top, the coach button, the wake-up rule, then the
+   routine as numbered cards in order. A fixed bottom bar holds the rest timer
+   and the finish button so they are always under the thumb. The coach is a full-screen layer. */
+:root{
+  --bg:#f3f1f6;
+  --surface:#ffffff;
+  --ink:#261c30;
+  --muted:#675d73;
+  --line:#dcd6e3;
+  --accent:#cf4a17;
+  --accent-ink:#ffffff;
+  --soft:#fbe7de;
+  --done:#17785e;
+  --done-bg:#dbf1e9;
+  --push:#cf4a17;
+  --feel:#c4306b;
+  --peach:#f59a72;
+  --leaf:#2f8f5b;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16111b;
+    --surface:#221a29;
+    --ink:#f0e9f5;
+    --muted:#ab9fb8;
+    --line:#3b3046;
+    --accent:#ff8f66;
+    --accent-ink:#26120a;
+    --soft:#3b2219;
+    --done:#62d2b0;
+    --done-bg:#173a30;
+    --push:#ff8f66;
+    --feel:#ff7eb0;
+    --peach:#ff9f7d;
+    --leaf:#6cc790;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16111b;
+  --surface:#221a29;
+  --ink:#f0e9f5;
+  --muted:#ab9fb8;
+  --line:#3b3046;
+  --accent:#ff8f66;
+  --accent-ink:#26120a;
+  --soft:#3b2219;
+  --done:#62d2b0;
+  --done-bg:#173a30;
+  --push:#ff8f66;
+  --feel:#ff7eb0;
+  --peach:#ff9f7d;
+  --leaf:#6cc790;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.45;
+}
+.wrap{
+  max-width:560px;
+  margin:0 auto;
+  padding:max(20px, env(safe-area-inset-top)) 16px calc(132px + env(safe-area-inset-bottom));
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:2.3rem;font-weight:800;line-height:1.05;letter-spacing:-0.01em}
+h2{font-size:1.15rem;font-weight:600}
+h3{font-size:1.12rem;font-weight:600;line-height:1.2}
+p{margin:0}
+.eyebrow{
+  font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--accent);
+}
+.top{display:flex;flex-direction:column;gap:10px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 0 7px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--line);
+  font-variant-numeric:tabular-nums;
+}
+.day .dw{font-size:.68rem;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.day .dn{font-size:1rem;font-weight:700}
+.day.today{border-color:var(--accent);border-width:2px;padding:7px 0 6px}
+.day.lifted{background:var(--done-bg);border-color:var(--done)}
+.day.lifted .dw,.day.lifted .dn{color:var(--done)}
+.weekline{font-weight:600}
+.weekline span{color:var(--muted);font-weight:500}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:16px;display:flex;flex-direction:column;gap:10px;
+}
+.rule{background:var(--soft);border-color:transparent}
+.rule ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+.fine{font-size:.9rem;color:var(--muted)}
+.rule .fine{color:var(--ink);opacity:.8}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{
+  flex:1 1 0;min-width:96px;min-height:44px;
+  font:600 .92rem var(--body);color:var(--ink);
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:8px 12px;cursor:pointer;
+}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:flex;flex-direction:column;gap:14px}
+.ex{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:16px;display:flex;flex-direction:column;gap:12px;
+}
+.ex.complete{border-color:var(--done)}
+.exhead{display:flex;gap:12px;align-items:flex-start}
+.num{
+  flex:none;width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--soft);color:var(--accent);
+  font:800 1rem var(--display);
+}
+.ex.complete .num{background:var(--done-bg);color:var(--done)}
+.target{color:var(--muted);font-weight:600;font-size:.92rem;font-variant-numeric:tabular-nums}
+.cues{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:4px;font-size:.95rem}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.weight{display:flex;align-items:center;gap:6px}
+.weight input{
+  width:64px;height:44px;text-align:center;
+  font:700 1.05rem var(--body);font-variant-numeric:tabular-nums;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;
+}
+.weight .unit{color:var(--muted);font-weight:600;font-size:.9rem}
+.stepper{
+  width:44px;height:44px;border-radius:10px;cursor:pointer;
+  font:700 1.3rem var(--body);color:var(--ink);
+  background:var(--surface);border:1px solid var(--line);
+}
+.form{
+  font-weight:700;font-size:.92rem;color:var(--accent);
+  text-decoration:underline;text-underline-offset:3px;padding:10px 0;
+}
+.sets{display:flex;gap:8px;flex-wrap:wrap}
+.setbtn{
+  flex:1 1 0;min-width:88px;min-height:52px;cursor:pointer;
+  font:700 1rem var(--body);color:var(--ink);
+  background:var(--bg);border:1.5px dashed var(--line);border-radius:12px;
+}
+.setbtn[aria-pressed="true"]{background:var(--done-bg);border:1.5px solid var(--done);color:var(--done)}
+.history{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.history li{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:9px 0;border-top:1px solid var(--line);
+  font-variant-numeric:tabular-nums;
+}
+.history li:first-child{border-top:0}
+.history .meta{color:var(--muted);font-size:.9rem}
+.linkbtn{
+  background:none;border:0;padding:8px 0;cursor:pointer;
+  font:600 .88rem var(--body);color:var(--muted);text-decoration:underline;text-underline-offset:3px;
+}
+.bar{
+  position:fixed;left:0;right:0;bottom:0;
+  background:var(--surface);border-top:1px solid var(--line);
+  padding:10px 16px calc(14px + env(safe-area-inset-bottom));
+}
+.barin{max-width:528px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.timer{font-weight:600;font-size:.95rem;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.45em}
+.timer.run{color:var(--ink);font-size:1.15rem;font-weight:700}
+.timer.go{color:var(--done);font-size:1.05rem;font-weight:700}
+.primary{
+  min-height:52px;border:0;border-radius:14px;cursor:pointer;
+  font:700 1.05rem var(--body);background:var(--accent);color:var(--accent-ink);
+}
+.primary:disabled{background:var(--line);color:var(--muted);cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Coach button and streak */
+.hero{gap:12px}
+.streak{display:flex;gap:12px;align-items:center}
+.peach{flex:none;width:56px;height:56px}
+.peach text{font:800 15px var(--display);fill:#3a1408}
+.streakTitle{font-weight:700}
+.big{width:100%;min-height:60px;font-size:1.12rem}
+.pf{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem;margin:0}
+.tag{display:inline-flex;align-items:center;gap:7px;font-weight:700}
+.tag::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:currentColor}
+.tag.push{color:var(--push)}
+.tag.feel{color:var(--feel)}
+
+/* Coach layer */
+.coach{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;overflow-y:auto}
+.coach.open{display:block}
+.cin{max-width:560px;margin:0 auto;min-height:100%;padding:max(14px, env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.ctop{display:flex;align-items:center;gap:12px}
+.close{min-width:64px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 .92rem var(--body);cursor:pointer;padding:0 14px}
+.prog{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px}
+.cstage{font-weight:700;color:var(--accent);font-size:.95rem}
+.cname{font-size:1.55rem;font-weight:800;line-height:1.1}
+.cname span{display:block;margin-top:4px;color:var(--muted);font:600 1rem var(--body)}
+.cpanel{display:flex;flex-direction:column;gap:12px;flex:1}
+.fig{display:block;width:100%;height:min(40vh,300px);background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.fig .limb{stroke:var(--ink);stroke-width:9;stroke-linecap:round;fill:none}
+.fig .arm{stroke-width:7}
+.fig .solid{fill:var(--ink)}
+.fig .prop{fill:var(--line)}
+.fig .floor{stroke:var(--line);stroke-width:2}
+.fig .bell{fill:var(--muted)}
+.fig .plate{fill:var(--muted);fill-opacity:.3;stroke:var(--muted);stroke-width:3}
+.fig .gpush{fill:var(--push)}
+.fig .gfeel{fill:var(--feel)}
+.fig .gline{stroke:var(--feel);stroke-width:20;stroke-linecap:round}
+.glow{opacity:.7}
+@media (prefers-reduced-motion: no-preference){
+  .glow{animation:pulse 1.6s ease-in-out infinite}
+}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:.95}}
+.cbig{font:800 3.2rem/1 var(--display);font-variant-numeric:tabular-nums;text-align:center;min-height:1em}
+.cbig small{font-size:1.3rem;color:var(--muted);font-weight:600}
+.ccue{font:700 1.3rem/1.25 var(--body);text-align:center;min-height:1.3em}
+.cfix{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:6px;font-size:.98rem}
+.cbtns{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+.cbtns button{flex:1}
+.ghost{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 1rem var(--body);cursor:pointer}
+.check{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:10px;font-size:1.02rem}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px;cursor:pointer}
+.toggle input{width:22px;height:22px;accent-color:var(--accent)}
+.fbq{font-weight:700}
+.fbrow{display:flex;flex-direction:column;gap:6px}
+.fbrow .seg button{min-width:0}
+.donepeach{width:88px;height:88px;align-self:center}
+
+/* Start and finish photos: they cross-fade like a slow GIF */
+.ph{position:relative;aspect-ratio:850/567;border-radius:12px;overflow:hidden;background:var(--line)}
+.ph figure{position:absolute;inset:0;margin:0}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph span{position:absolute;left:8px;bottom:8px;padding:3px 10px;border-radius:99px;background:rgba(20,14,26,.74);color:#fff;font:700 .8rem var(--body)}
+.ph .b{opacity:0}
+@keyframes swap{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  .ph{display:grid;grid-template-columns:1fr 1fr;gap:4px;aspect-ratio:auto;background:none}
+  .ph figure{position:relative;aspect-ratio:850/567;border-radius:10px;overflow:hidden}
+  .ph .b{opacity:1}
+}
+@media (prefers-reduced-motion: no-preference){
+  .setbtn,.seg button,.day{transition:background-color .15s,border-color .15s,color .15s}
+  .prog i{transition:width .3s}
+  .ph .b{animation:swap 3.6s ease-in-out infinite}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <p class="eyebrow">3 lifts a week, a walk every day</p>
+    <h1>Peach Plan</h1>
+    <div class="week" id="week" aria-label="This week"></div>
+    <p class="weekline" id="weekline"></p>
+  </header>
+
+  <section class="card hero" aria-labelledby="heroH">
+    <div class="streak">
+      <svg class="peach" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 44C11 44 5.5 35 7 27 8.6 19 16 14.5 24 19 32 14.5 39.4 19 41 27 42.5 35 37 44 24 44Z" style="fill:var(--peach)"/>
+        <path d="M24 20c-3.2 6-3.4 14-1.2 22" style="fill:none;stroke:#b4532a;stroke-width:1.6;stroke-linecap:round;opacity:.45"/>
+        <path d="M24 19C23.6 12.5 28 7.5 35.5 6.5 34.5 13 30.5 17.2 24 19Z" style="fill:var(--leaf)"/>
+        <text x="24" y="36" text-anchor="middle" id="streakNum">0</text>
+      </svg>
+      <div>
+        <p class="streakTitle" id="streakTitle">No streak yet. One lift starts it.</p>
+        <p class="fine">Up to 2 rest days between lifts. A third day off resets it. The 10-minute coach counts.</p>
+      </div>
+    </div>
+    <h2 id="heroH">Don't decide anything. Press start.</h2>
+    <p class="fine">The coach talks you through every rep of the 10-minute version: when to go down, where to push, where you should feel it.</p>
+    <button type="button" class="primary big" id="coachStart">Start the 10-minute coach</button>
+  </section>
+
+  <section class="card rule" aria-labelledby="ruleH">
+    <h2 id="ruleH">The wake-up rule</h2>
+    <ol>
+      <li>Feet on the floor, gym clothes on. Lay them out the night before.</li>
+      <li>Open this page before any other app. Nothing else until set 1 is ticked.</li>
+      <li>Food, phone and everything else come after. The full session is about 35 minutes.</li>
+    </ol>
+    <p class="fine">Woke up late or feeling flat? Press the 10-minute coach above. It counts as a lift.</p>
+    <div class="seg" role="group" aria-label="Session length">
+      <button type="button" id="modeFull" aria-pressed="true">Full session</button>
+      <button type="button" id="modeMini" aria-pressed="false">10-minute version</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="stageH">
+    <h2 id="stageH">Where you are in the plan</h2>
+    <div class="seg" role="group" aria-label="Plan stage" id="stageSeg"></div>
+    <p class="fine" id="stageNote"></p>
+  </section>
+
+  <section class="list" id="list" aria-label="Today's exercises"></section>
+
+  <section class="card" aria-labelledby="walkH">
+    <h2 id="walkH">Walking</h2>
+    <p id="walk"></p>
+  </section>
+
+  <section class="card" aria-labelledby="logH">
+    <h2 id="logH">Log</h2>
+    <ul class="history" id="history"></ul>
+    <p class="fine" id="storeNote">Checking for your saved log.</p>
+  </section>
+
+  <p class="fine">Exercise photos from free-exercise-db, released into the public domain.</p>
+</main>
+
+<div class="bar">
+  <div class="barin">
+    <div class="timer" id="timer" aria-live="polite">The rest timer starts when you tick a set.</div>
+    <button type="button" class="primary" id="finish" disabled>Finish workout</button>
+  </div>
+</div>
+
+<div class="coach" id="coach" role="dialog" aria-modal="true" aria-labelledby="cName">
+  <div class="cin">
+    <div class="ctop">
+      <button type="button" class="close" id="cClose">Stop</button>
+      <div class="prog" aria-hidden="true"><i id="cProg"></i></div>
+    </div>
+    <p class="cstage" id="cStage"></p>
+    <h2 class="cname" id="cName"></h2>
+
+    <section class="cpanel" id="cSetup" hidden>
+      <ol class="check">
+        <li>Bench in open space, a mat on the floor beside it.</li>
+        <li>Dumbbell next to the bench: <b id="cSetupKg">8 kg</b>.</li>
+        <li>Phone propped up where you can see it. Volume up.</li>
+        <li>Breathe in on the way down, out as you push.</li>
+        <li>Effort is fine. Sharp pain means stop.</li>
+      </ol>
+      <label class="toggle" id="cVoiceRow"><input type="checkbox" id="cVoice" checked> Coach counts out loud</label>
+      <div class="cbtns"><button type="button" class="primary big" id="cGo">I'm set. Go.</button></div>
+    </section>
+
+    <section class="cpanel" id="cRun" hidden>
+      <svg class="fig" id="cFig" viewBox="0 0 240 190" role="img" aria-label="Side view of the move"></svg>
+      <div id="cPhoto"></div>
+      <p class="pf" id="cChips"></p>
+      <div class="cbig" id="cBig"></div>
+      <p class="ccue" id="cCue"></p>
+      <ul class="cfix" id="cFix"></ul>
+      <div class="cbtns">
+        <button type="button" class="ghost" id="cPause">Pause</button>
+        <button type="button" class="primary" id="cNext">Set done</button>
+      </div>
+    </section>
+
+    <section class="cpanel" id="cDone" hidden>
+      <svg class="peach donepeach" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 44C11 44 5.5 35 7 27 8.6 19 16 14.5 24 19 32 14.5 39.4 19 41 27 42.5 35 37 44 24 44Z" style="fill:var(--peach)"/>
+        <path d="M24 20c-3.2 6-3.4 14-1.2 22" style="fill:none;stroke:#b4532a;stroke-width:1.6;stroke-linecap:round;opacity:.45"/>
+        <path d="M24 19C23.6 12.5 28 7.5 35.5 6.5 34.5 13 30.5 17.2 24 19Z" style="fill:var(--leaf)"/>
+      </svg>
+      <p id="cDoneLine"></p>
+      <div class="fbrow" id="cFb"></div>
+      <p class="fine">Bonus if you have it in you: 10 minutes of incline walking. Then go eat.</p>
+      <div class="cbtns"><button type="button" class="primary big" id="cDoneClose">Close</button></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var REST_SECONDS = 75;
+var STAGES = [
+  {id:1, label:'Weeks 1–2', sets:2, steps:'6,000',
+   note:'2 sets of 10 to 12 on every move. Keep the weights light and learn the movements.'},
+  {id:2, label:'Weeks 3–4', sets:3, steps:'7,000',
+   note:'3 sets of 10 to 12. When you reach 12 on every set, add weight next time.'},
+  {id:3, label:'Week 5+', sets:3, steps:'8,000',
+   note:'The bridge becomes a barbell hip thrust and step-ups join in. Weaker leg goes first.'}
+];
+var MOVES = {
+  squat:{name:'Goblet squat to bench', start:8, step:2, q:'goblet squat to bench form beginner',
+    cues:['Hold one dumbbell upright against your chest. Sit back until you tap the bench, then stand.',
+          'Knees follow your toes, chest stays up.'],
+    push:'heels and mid-foot', feel:'thighs and butt',
+    setup:'Bench just behind you. Feet shoulder-width, toes turned out a little. Dumbbell upright at your chest, elbows tucked in.',
+    fix:['Heels lifting or tipping forward? Sit back more and set your feet a little wider.',
+         'Knees caving in? Push them out over your little toes.',
+         'Knees hurt? Fold the mat on the bench to make it higher, and go slower.']},
+  bridge:{name:'Glute bridge', start:0, step:2, q:'glute bridge form beginner',
+    cues:['On your back, feet flat. Push your hips up and squeeze for 2 seconds at the top.',
+          'Ribs down. Your lower back should not arch.'],
+    push:'heels', feel:'butt',
+    setup:'On your back, knees bent, feet flat and hip-width apart. Your fingertips should just brush your heels.',
+    fix:['Lower back doing the work? Ribs down, tuck your tailbone, lift a little less.',
+         'Hamstrings cramping? Walk your feet closer to your butt.',
+         'Front of thighs burning? Move your feet a little further away.']},
+  thrust:{name:'Barbell hip thrust', start:20, step:2.5, q:'barbell hip thrust form beginner',
+    cues:['Upper back on the bench, bar across your hips with a towel under it.',
+          'Drive up until your body is flat, chin tucked, squeeze for 1 second.'],
+    push:'heels', feel:'butt',
+    setup:'Upper back on the bench edge, bar across your hips on a towel, feet flat.',
+    fix:['Lower back arching? Chin tucked, ribs down, stop when your body is flat.',
+         'Hamstrings cramping? Feet closer to the bench.',
+         'Bar digging in? Use a thicker towel or a pad.']},
+  rdl:{name:'Dumbbell Romanian deadlift', start:8, step:2, q:'dumbbell romanian deadlift form beginner',
+    cues:['Push your hips back with soft knees. The dumbbells slide down your thighs.',
+          'Stop at mid-shin with a flat back, then squeeze your glutes to stand.'],
+    push:'heels and mid-foot', feel:'back of thighs and butt'},
+  pulldown:{name:'Lat pulldown', start:20, step:2.5, q:'lat pulldown form beginner',
+    cues:['Pull the bar to your upper chest. Elbows go down and back.',
+          'Sit tall. No leaning far back, no yanking.'],
+    feel:'sides of your back'},
+  press:{name:'Incline dumbbell press', start:6, step:2, q:'incline dumbbell press form beginner',
+    cues:['Bench at about 30 degrees. Lower the dumbbells to chest level.',
+          'Press up and slightly in. Shoulder blades stay pinned to the bench.'],
+    feel:'chest and front of shoulders'},
+  row:{name:'Seated cable row', start:15, step:2.5, q:'seated cable row low pulley form beginner',
+    cues:['Low pulley, sit tall. Pull the handle to your belly button.',
+          'Squeeze your shoulder blades together, then let your arms go long.'],
+    feel:'between your shoulder blades'},
+  stepup:{name:'Step-up, weaker leg first', start:0, step:2, q:'dumbbell step up form glutes',
+    cues:['Use a low step or stair. Push through the heel of the top foot.',
+          'Do the same reps on both sides, even if the stronger side could do more.'],
+    push:'heel of the top foot', feel:'butt and thigh of the top leg'}
+};
+
+var LS_STATE = 'peachplan.state.v1';
+var LS_LIVE = 'peachplan.live.v1';
+var LS_VOICE = 'peachplan.voice.v1';
+
+/* Start and finish photos for each move, plus what differs from the plan */
+var PHOTOS = {
+  squat:{alt:['Standing tall with the weight held at the chest','At the bottom of the squat, knees pushed out over the toes'],
+    note:'The photo uses a kettlebell and goes all the way down. You hold a dumbbell and stop when you tap the bench.'},
+  bridge:{alt:['Lying on a mat, knees bent, feet flat','Hips lifted so knees, hips and shoulders make a straight ramp'],
+    note:'Your arms can stay flat by your sides.'},
+  thrust:{alt:['Upper back on the bench, bar across the hips, hips low','Hips driven up until the body is flat'], note:''},
+  rdl:{alt:['Standing with dumbbells in front of the thighs','Hips pushed back, dumbbells at the shins, back flat'],
+    note:'Keep a soft bend in your knees.'},
+  pulldown:{alt:['Seated, arms straight up on the wide bar','Bar pulled down to the upper chest'], note:''},
+  press:{alt:['Dumbbells at chest level on an incline bench','Dumbbells pressed up over the chest'],
+    note:'The photo bench is steeper. About 30 degrees is enough.'},
+  row:{alt:['Sitting tall, arms long, holding the handle','Handle pulled to the belly, shoulder blades squeezed'], note:''},
+  stepup:{alt:['Standing in front of a bench, dumbbells at the sides','Standing on top of the step'],
+    note:'Start with a low step or a stair, not a full bench.'}
+};
+function photoHTML(id){
+  var p = PHOTOS[id];
+  if(!p) return '';
+  return '<div class="ph">' +
+    '<figure><img src="img/' + id + '-1.webp" alt="' + esc(p.alt[0]) + '" width="850" height="567" decoding="async"><span>Start</span></figure>' +
+    '<figure class="b"><img src="img/' + id + '-2.webp" alt="' + esc(p.alt[1]) + '" width="850" height="567" decoding="async"><span>Finish</span></figure></div>';
+}
+function photoNote(id){ return PHOTOS[id] && PHOTOS[id].note ? PHOTOS[id].note : ''; }
+
+var state = {v:1, updated:0, stage:1, weights:{}, reps:{}, sessions:[]};
+var live = {date:'', mode:'full', ticks:{}};
+var ref = null;
+var synced = false;
+var chain = Promise.resolve();
+var removeArmed = null;
+
+var $ = function(id){ return document.getElementById(id); };
+
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function dayKey(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function todayKey(){ return dayKey(new Date()); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function readLocal(key){
+  try{ var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+}
+function writeLocal(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
+}
+
+function stage(){ return STAGES[Math.min(Math.max(state.stage, 1), 3) - 1]; }
+function movesNow(){
+  if(live.mode === 'mini'){ return ['squat', state.stage === 3 ? 'thrust' : 'bridge']; }
+  if(state.stage === 3){ return ['squat','thrust','rdl','pulldown','press','row','stepup']; }
+  return ['squat','bridge','rdl','pulldown','press','row'];
+}
+function weightOf(id){
+  var w = state.weights[id];
+  return typeof w === 'number' ? w : MOVES[id].start;
+}
+function repsOf(id){
+  var r = state.reps && state.reps[id];
+  return r === 12 ? 12 : 10;
+}
+function ticksOf(id){
+  var n = stage().sets, t = live.ticks[id] || [], out = [];
+  for(var i = 0; i < n; i++){ out.push(!!t[i]); }
+  return out;
+}
+function totalTicked(){
+  var ids = movesNow(), n = 0;
+  ids.forEach(function(id){ ticksOf(id).forEach(function(v){ if(v) n++; }); });
+  return n;
+}
+function chips(m){
+  var h = '';
+  if(m.push) h += '<span class="tag push">Push: ' + esc(m.push) + '</span>';
+  if(m.feel) h += '<span class="tag feel">Feel it: ' + esc(m.feel) + '</span>';
+  return h;
+}
+
+/* ---------- saving ---------- */
+function setNote(kind){
+  var el = $('storeNote');
+  if(kind === 'synced'){ el.textContent = 'Your log is saved with this page, so it shows on any device you open it on.'; }
+  else if(kind === 'waiting'){ el.textContent = 'Your saved log cannot be reached yet. Sessions are kept on this phone for now.'; }
+  else { el.textContent = 'Your log is saved on this phone, inside the app.'; }
+}
+function pushRemote(){
+  if(!ref || !synced) return;
+  var body = clone(state);
+  chain = chain.then(function(){ return ref.set(body); }).then(function(){ setNote('synced'); }, function(err){
+    if(err && err.code === 'unavailable'){
+      return new Promise(function(res){ setTimeout(res, 1200 + Math.random()*800); })
+        .then(function(){ return ref.set(body); })
+        .then(function(){ setNote('synced'); }, function(){ setNote('local'); });
+    }
+    setNote('local');
+  });
+}
+function save(){
+  state.updated = Date.now();
+  writeLocal(LS_STATE, state);
+  pushRemote();
+}
+function saveLive(){ writeLocal(LS_LIVE, live); }
+
+function mergeRemote(remote){
+  if(!remote || typeof remote !== 'object') return false;
+  var localOnly = false;
+  var byId = {};
+  (Array.isArray(remote.sessions) ? remote.sessions : []).forEach(function(s){ if(s && s.id) byId[s.id] = s; });
+  state.sessions.forEach(function(s){ if(!byId[s.id]){ byId[s.id] = s; localOnly = true; } });
+  var merged = Object.keys(byId).map(function(k){ return byId[k]; });
+  merged.sort(function(a, b){ return (a.at || 0) - (b.at || 0); });
+  var remoteNewer = (remote.updated || 0) >= (state.updated || 0);
+  state.sessions = merged.slice(-300);
+  if(remoteNewer){
+    if(typeof remote.stage === 'number') state.stage = remote.stage;
+    if(remote.weights && typeof remote.weights === 'object') state.weights = clone(remote.weights);
+    if(remote.reps && typeof remote.reps === 'object') state.reps = clone(remote.reps);
+    state.updated = remote.updated || state.updated;
+  } else { localOnly = true; }
+  return localOnly;
+}
+
+/* ---------- streak ---------- */
+function keyDate(k){ var p = String(k).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function dayDiff(a, b){ return Math.round((keyDate(b) - keyDate(a)) / 86400000); }
+function streakInfo(){
+  var seen = {};
+  state.sessions.forEach(function(s){ if(s && s.date) seen[s.date] = true; });
+  var keys = Object.keys(seen).sort();
+  if(!keys.length) return {n:0, fresh:true};
+  var last = keys[keys.length - 1], tk = todayKey(), gap = dayDiff(last, tk);
+  if(gap > 3) return {n:0, fresh:false};
+  var n = 1;
+  for(var i = keys.length - 1; i > 0; i--){ if(dayDiff(keys[i-1], keys[i]) <= 3) n++; else break; }
+  var due = keyDate(last); due.setDate(due.getDate() + 3);
+  return {n:n, gap:gap, today:last === tk, due:due};
+}
+function streakText(si){
+  if(!si.n) return si.fresh ? 'No streak yet. One lift starts it.' : 'Streak reset. One lift starts a new one.';
+  var head = si.n + '-lift streak. ';
+  if(si.today) return head + 'Done for today.';
+  if(si.gap >= 3) return head + 'Lift today to keep it.';
+  var wd = new Intl.DateTimeFormat(undefined, {weekday:'long'}).format(si.due);
+  return head + 'Next lift by ' + wd + '.';
+}
+function renderStreak(){
+  var si = streakInfo();
+  $('streakNum').textContent = si.n;
+  $('streakTitle').textContent = streakText(si);
+}
+
+/* ---------- rendering ---------- */
+function renderWeek(){
+  var now = new Date();
+  var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  var lifted = {};
+  state.sessions.forEach(function(s){ lifted[s.date] = true; });
+  var names = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var html = '', count = 0, tk = todayKey();
+  for(var i = 0; i < 7; i++){
+    var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    var k = dayKey(d);
+    var cls = 'day' + (k === tk ? ' today' : '') + (lifted[k] ? ' lifted' : '');
+    if(lifted[k]) count++;
+    html += '<div class="' + cls + '"><span class="dw">' + names[i] + '</span><span class="dn">' + d.getDate() +
+            '</span><span class="sr">' + (lifted[k] ? 'lift done' : 'no lift') + '</span></div>';
+  }
+  $('week').innerHTML = html;
+  var line;
+  if(count >= 3){ line = count + ' lifts this week. <span>Target hit. Walk and rest.</span>'; }
+  else if(count === 0){ line = '0 of 3 lifts this week. <span>Any three days work.</span>'; }
+  else { line = count + ' of 3 lifts this week. <span>' + (3 - count) + ' to go.</span>'; }
+  $('weekline').innerHTML = line;
+}
+
+function renderStage(){
+  var html = '';
+  STAGES.forEach(function(s){
+    html += '<button type="button" data-stage="' + s.id + '" aria-pressed="' + (s.id === state.stage) + '">' + s.label + '</button>';
+  });
+  $('stageSeg').innerHTML = html;
+  $('stageNote').textContent = stage().note;
+  $('walk').textContent = 'Aim for ' + stage().steps + ' steps a day at this stage. After lifting, add 10 minutes of incline walking on the treadmill.';
+}
+
+function renderMode(){
+  $('modeFull').setAttribute('aria-pressed', String(live.mode !== 'mini'));
+  $('modeMini').setAttribute('aria-pressed', String(live.mode === 'mini'));
+}
+
+function renderList(){
+  var ids = movesNow(), sets = stage().sets, html = '';
+  ids.forEach(function(id, idx){
+    var m = MOVES[id], ticks = ticksOf(id);
+    var done = ticks.every(Boolean);
+    var w = weightOf(id);
+    html += '<article class="ex' + (done ? ' complete' : '') + '" data-id="' + id + '">' +
+      '<div class="exhead"><span class="num">' + (idx + 1) + '</span><div><h3>' + esc(m.name) + '</h3>' +
+      '<p class="target">' + sets + ' sets of 10 to 12</p></div></div>' +
+      photoHTML(id) + (photoNote(id) ? '<p class="fine">' + esc(photoNote(id)) + '</p>' : '') +
+      '<ul class="cues">' + m.cues.map(function(c){ return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
+      (m.push || m.feel ? '<p class="pf">' + chips(m) + '</p>' : '') +
+      '<div class="row"><div class="weight">' +
+      '<button type="button" class="stepper" data-act="dec" aria-label="Lower the weight">&minus;</button>' +
+      '<label class="sr" for="w-' + id + '">Weight in kilograms for ' + esc(m.name) + '</label>' +
+      '<input id="w-' + id + '" inputmode="decimal" value="' + w + '">' +
+      '<span class="unit">kg</span>' +
+      '<button type="button" class="stepper" data-act="inc" aria-label="Raise the weight">+</button></div>' +
+      '<a class="form" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' +
+      encodeURIComponent(m.q) + '">Watch form videos</a></div>' +
+      '<div class="sets">' + ticks.map(function(v, i){
+        return '<button type="button" class="setbtn" data-set="' + i + '" aria-pressed="' + v + '">' +
+               (v ? 'Set ' + (i + 1) + ' done' : 'Set ' + (i + 1)) + '</button>';
+      }).join('') + '</div></article>';
+  });
+  $('list').innerHTML = html;
+  renderFinish();
+}
+
+function renderFinish(){
+  var n = totalTicked();
+  var btn = $('finish');
+  btn.disabled = n === 0;
+  btn.textContent = n === 0 ? 'Finish workout' : 'Finish workout (' + n + ' sets)';
+}
+
+function renderHistory(){
+  var el = $('history');
+  if(!state.sessions.length){
+    el.innerHTML = '<li><span class="meta">No sessions yet. Your first one will appear here.</span></li>';
+    return;
+  }
+  var rows = state.sessions.slice(-8).reverse();
+  var fmt = new Intl.DateTimeFormat(undefined, {weekday:'short', day:'numeric', month:'short'});
+  el.innerHTML = rows.map(function(s, i){
+    var parts = String(s.date).split('-');
+    var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+    var label = fmt.format(d) + ' <span class="meta">' + (s.mode === 'mini' ? '10-minute' : 'Full') + ', ' + (+s.sets || 0) + ' sets</span>';
+    var btn = i === 0 ? '<button type="button" class="linkbtn" data-remove="' + esc(s.id) + '">' +
+      (removeArmed === s.id ? 'Tap again to remove' : 'Remove') + '</button>' : '';
+    return '<li><span>' + label + '</span>' + btn + '</li>';
+  }).join('');
+}
+
+function renderAll(){ renderWeek(); renderStreak(); renderStage(); renderMode(); renderList(); renderHistory(); }
+
+/* ---------- rest timer ---------- */
+var tEnd = 0, tInt = null;
+function tickTimer(){
+  var el = $('timer');
+  var left = Math.ceil((tEnd - Date.now()) / 1000);
+  if(left <= 0){
+    clearInterval(tInt); tInt = null;
+    el.className = 'timer go';
+    el.textContent = 'Rest over. Next set.';
+    try{ if(navigator.vibrate) navigator.vibrate(200); }catch(e){}
+    return;
+  }
+  el.className = 'timer run';
+  el.textContent = 'Rest ' + Math.floor(left / 60) + ':' + pad(left % 60);
+}
+function startRest(){
+  tEnd = Date.now() + REST_SECONDS * 1000;
+  if(tInt) clearInterval(tInt);
+  tickTimer();
+  tInt = setInterval(tickTimer, 250);
+}
+function stopRest(text){
+  if(tInt){ clearInterval(tInt); tInt = null; }
+  var el = $('timer');
+  el.className = 'timer';
+  el.textContent = text;
+}
+
+/* ---------- events ---------- */
+$('list').addEventListener('click', function(ev){
+  var card = ev.target.closest('.ex');
+  if(!card) return;
+  var id = card.getAttribute('data-id');
+  var setBtn = ev.target.closest('.setbtn');
+  if(setBtn){
+    var i = +setBtn.getAttribute('data-set');
+    var t = ticksOf(id);
+    t[i] = !t[i];
+    live.ticks[id] = t;
+    live.date = todayKey();
+    saveLive();
+    renderList();
+    if(t[i]) startRest();
+    return;
+  }
+  var stepBtn = ev.target.closest('.stepper');
+  if(stepBtn){
+    var dir = stepBtn.getAttribute('data-act') === 'inc' ? 1 : -1;
+    var next = Math.max(0, Math.round((weightOf(id) + dir * MOVES[id].step) * 10) / 10);
+    state.weights[id] = next;
+    var input = $('w-' + id);
+    if(input) input.value = next;
+    writeLocal(LS_STATE, state);
+  }
+});
+$('list').addEventListener('change', function(ev){
+  var input = ev.target;
+  if(!input.id || input.id.indexOf('w-') !== 0) return;
+  var id = input.id.slice(2);
+  var v = parseFloat(String(input.value).replace(',', '.'));
+  if(!isFinite(v) || v < 0) v = weightOf(id);
+  v = Math.round(v * 10) / 10;
+  state.weights[id] = v;
+  input.value = v;
+  writeLocal(LS_STATE, state);
+});
+$('stageSeg').addEventListener('click', function(ev){
+  var b = ev.target.closest('button[data-stage]');
+  if(!b) return;
+  var s = +b.getAttribute('data-stage');
+  if(s === state.stage) return;
+  state.stage = s;
+  save();
+  renderStage(); renderList();
+});
+function setMode(mode){
+  if(live.mode === mode) return;
+  live.mode = mode;
+  live.date = todayKey();
+  saveLive();
+  renderMode(); renderList();
+}
+$('modeFull').addEventListener('click', function(){ setMode('full'); });
+$('modeMini').addEventListener('click', function(){ setMode('mini'); });
+
+$('finish').addEventListener('click', function(){
+  var ids = movesNow(), lifts = {}, total = 0;
+  ids.forEach(function(id){
+    var n = ticksOf(id).filter(Boolean).length;
+    if(n){ lifts[id] = {kg: weightOf(id), sets: n}; total += n; }
+  });
+  if(!total) return;
+  var now = Date.now();
+  state.sessions.push({id: now.toString(36), at: now, date: todayKey(), mode: live.mode, stage: state.stage, sets: total, lifts: lifts});
+  if(state.sessions.length > 300) state.sessions = state.sessions.slice(-300);
+  live = {date: todayKey(), mode: 'full', ticks: {}};
+  saveLive();
+  save();
+  renderAll();
+  stopRest('Logged. Now 10 minutes of incline walking, then go eat.');
+  try{ window.scrollTo({top: 0, behavior: 'smooth'}); }catch(e){ window.scrollTo(0, 0); }
+});
+
+$('history').addEventListener('click', function(ev){
+  var b = ev.target.closest('button[data-remove]');
+  if(!b) return;
+  var id = b.getAttribute('data-remove');
+  if(removeArmed !== id){ removeArmed = id; renderHistory(); return; }
+  removeArmed = null;
+  state.sessions = state.sessions.filter(function(s){ return s.id !== id; });
+  save();
+  renderWeek(); renderStreak(); renderHistory();
+});
+
+/* ---------- coach: the moving figure ---------- */
+var D2R = Math.PI / 180;
+var LEN = {shin:42, thigh:44, torso:52};
+var reduced = false;
+try{ reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+
+function P(x, y){ return {x:x, y:y}; }
+function add(a, b, k){ return P(a.x + b.x * k, a.y + b.y * k); }
+function unit(a, b){ var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx*dx + dy*dy) || 1; return P(dx / d, dy / d); }
+function ease(t){ return t < 0.5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2; }
+/* where two circles meet; the upper point is the knee */
+function meet(h, r1, a, r2){
+  var dx = a.x - h.x, dy = a.y - h.y, d = Math.sqrt(dx*dx + dy*dy);
+  if(!d || d > r1 + r2 || d < Math.abs(r1 - r2)) return null;
+  var m = (r1*r1 - r2*r2 + d*d) / (2 * d), q = Math.sqrt(Math.max(0, r1*r1 - m*m));
+  var bx = h.x + dx * m / d, by = h.y + dy * m / d;
+  var k1 = P(bx - dy * q / d, by + dx * q / d), k2 = P(bx + dy * q / d, by - dx * q / d);
+  return k1.y < k2.y ? k1 : k2;
+}
+function squatAt(p){
+  var A = P(120, 171), s = 25 * p * D2R, t = 80 * p * D2R, r = 35 * p * D2R;
+  var K = P(A.x + LEN.shin * Math.sin(s), A.y - LEN.shin * Math.cos(s));
+  var H = P(K.x - LEN.thigh * Math.sin(t), K.y - LEN.thigh * Math.cos(t));
+  var u = P(Math.sin(r), -Math.cos(r)), n = P(Math.cos(r), Math.sin(r));
+  var S = add(H, u, LEN.torso);
+  return {A:A, K:K, H:H, S:S, r:r, head:add(S, u, 15),
+          E:add(add(H, u, LEN.torso * 0.45), n, 11), W:add(add(H, u, LEN.torso * 0.74), n, 15)};
+}
+/* bridge and hip thrust: shoulders stay put, hips swing up until shoulders, hips and knees line up */
+var BR = {
+  bridge:{S:P(60, 171), A:P(178, 171), lo:0, box:'14 96 214 94'},
+  thrust:{S:P(64, 132), A:P(172, 171), lo:-35 * D2R, box:'8 86 226 104'}
+};
+function bridgeAt(c, t){
+  var H = P(c.S.x + LEN.torso * Math.cos(t), c.S.y - LEN.torso * Math.sin(t));
+  return {H:H, K:meet(H, LEN.thigh, c.A, LEN.shin)};
+}
+function lineUp(c, t){
+  var b = bridgeAt(c, t);
+  if(!b.K) return null;
+  return (b.H.x - c.S.x) * (b.K.y - b.H.y) - (b.H.y - c.S.y) * (b.K.x - b.H.x);
+}
+['bridge', 'thrust'].forEach(function(k){
+  var c = BR[k], t = c.lo, prev = lineUp(c, t);
+  c.hi = c.lo + 20 * D2R;
+  for(var i = 0; i < 400; i++){
+    var nt = t + 0.25 * D2R, cur = lineUp(c, nt);
+    if(cur === null) break;
+    if(prev !== null && prev < 0 && cur >= 0){ c.hi = nt; break; }
+    prev = cur; t = nt;
+  }
+});
+
+var fig = {kind:'', el:{}};
+var FIG_IDS = ['fPush','fThighG','fFeel','fFoot','fShin','fThigh','fTorso','fUp','fFore','fButt','fHead','fBell','fPlate'];
+function figBuild(kind){
+  var svg = $('cFig'), h = '<defs><filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter><filter id="soft2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2"/></filter></defs>';
+  h += '<line class="floor" x1="0" y1="181.5" x2="240" y2="181.5"/>';
+  if(kind === 'squat'){
+    h += '<rect class="prop" x="60" y="133" width="44" height="7" rx="3"/><rect class="prop" x="64" y="139" width="5" height="42"/><rect class="prop" x="95" y="139" width="5" height="42"/>';
+  } else if(kind === 'thrust'){
+    h += '<rect class="prop" x="18" y="137" width="48" height="7" rx="3"/><rect class="prop" x="22" y="143" width="5" height="38"/><rect class="prop" x="57" y="143" width="5" height="38"/>';
+  } else {
+    h += '<rect class="prop" x="24" y="178" width="186" height="4" rx="2"/>';
+  }
+  h += '<ellipse id="fPush" class="gpush glow" ry="7" filter="url(#soft2)"/>';
+  if(kind === 'squat') h += '<line id="fThighG" class="gline glow" filter="url(#soft)"/>';
+  h += '<circle id="fFeel" class="gfeel glow" r="17" filter="url(#soft)"/>';
+  h += '<line id="fFoot" class="limb"/><line id="fShin" class="limb"/><line id="fThigh" class="limb"/><line id="fTorso" class="limb"/>' +
+       '<line id="fUp" class="limb arm"/><line id="fFore" class="limb arm"/>' +
+       '<circle id="fButt" class="solid" r="8"/><circle id="fHead" class="solid" r="10"/>';
+  if(kind === 'squat') h += '<rect id="fBell" class="bell" x="-6" y="-12" width="12" height="24" rx="3"/>';
+  if(kind === 'thrust') h += '<circle id="fPlate" class="plate" r="15"/>';
+  svg.innerHTML = h;
+  svg.setAttribute('viewBox', kind === 'squat' ? '0 0 240 190' : BR[kind].box);
+  svg.setAttribute('aria-label', 'Side view of the ' + MOVES[kind].name.toLowerCase() + '. Orange marks where to push, pink marks where to feel it.');
+  fig.kind = kind; fig.el = {};
+  FIG_IDS.forEach(function(id){ fig.el[id] = document.getElementById(id); });
+}
+function ln(el, a, b){
+  if(!el) return;
+  el.setAttribute('x1', a.x.toFixed(1)); el.setAttribute('y1', a.y.toFixed(1));
+  el.setAttribute('x2', b.x.toFixed(1)); el.setAttribute('y2', b.y.toFixed(1));
+}
+function at(el, c){ if(!el) return; el.setAttribute('cx', c.x.toFixed(1)); el.setAttribute('cy', c.y.toFixed(1)); }
+function figDraw(kind, p, noBell){
+  if(fig.kind !== kind) figBuild(kind);
+  var e = fig.el;
+  if(kind === 'squat'){
+    var q = squatAt(p);
+    ln(e.fFoot, P(113, 177), P(143, 177));
+    ln(e.fShin, q.A, q.K); ln(e.fThigh, q.K, q.H); ln(e.fTorso, q.H, q.S);
+    ln(e.fUp, q.S, q.E); ln(e.fFore, q.E, q.W);
+    at(e.fButt, P(q.H.x - 3, q.H.y)); at(e.fHead, q.head);
+    at(e.fPush, P(124, 185)); e.fPush.setAttribute('rx', 18);
+    ln(e.fThighG, q.H, q.K); at(e.fFeel, q.H);
+    if(e.fBell){
+      e.fBell.setAttribute('transform', 'translate(' + q.W.x.toFixed(1) + ' ' + q.W.y.toFixed(1) + ') rotate(' + (q.r / D2R).toFixed(1) + ')');
+      e.fBell.style.display = noBell ? 'none' : '';
+    }
+    return;
+  }
+  var c = BR[kind], b = bridgeAt(c, c.lo + (c.hi - c.lo) * p), H = b.H, K = b.K || P(146, 144);
+  ln(e.fFoot, P(c.A.x - 5, 177), P(c.A.x + 20, 177));
+  ln(e.fShin, c.A, K); ln(e.fThigh, K, H); ln(e.fTorso, H, c.S);
+  at(e.fButt, H);
+  at(e.fPush, P(c.A.x - 1, 185)); e.fPush.setAttribute('rx', 13);
+  at(e.fFeel, H);
+  if(kind === 'bridge'){
+    at(e.fHead, P(45, 169));
+    ln(e.fUp, c.S, P(84, 175)); ln(e.fFore, P(84, 175), P(108, 176));
+  } else {
+    var hd = add(add(c.S, unit(H, c.S), 13), P(0, 1), -5);
+    var pl = P(H.x, H.y - 17), el = P((c.S.x + pl.x) / 2, Math.min(c.S.y, pl.y) - 6);
+    at(e.fHead, hd); at(e.fPlate, pl);
+    ln(e.fUp, c.S, el); ln(e.fFore, el, pl);
+  }
+}
+
+/* ---------- coach: tempo and steps ---------- */
+var TEMPO = {
+  squat:[
+    {d:3000, a:0, b:1, cue:'Sit back. Slow.', say:'Down'},
+    {d:350, a:1, b:1, cue:'Tap the bench', say:'Up'},
+    {d:1500, a:1, b:0, cue:'Push the floor away'},
+    {d:650, a:0, b:0, cue:'Stand tall. Squeeze.', count:true}
+  ],
+  bridge:[
+    {d:1200, a:0, b:1, cue:'Heels down. Hips up.', say:'Up'},
+    {d:2000, a:1, b:1, cue:'Squeeze your butt', say:'Squeeze'},
+    {d:2000, a:1, b:0, cue:'Lower slowly'},
+    {d:700, a:0, b:0, cue:'Reset', count:true}
+  ]
+};
+TEMPO.thrust = TEMPO.bridge;
+var FIRST_SAY = {squat:'Sit back', bridge:'Heels down. Hips up.', thrust:'Heels down. Hips up.'};
+var SPOKEN = {squat:'goblet squat', bridge:'glute bridge', thrust:'hip thrust'};
+var PLURAL = {squat:'squats', bridge:'bridges', thrust:'hip thrusts'};
+function repMs(m){ return TEMPO[m].reduce(function(s, ph){ return s + ph.d; }, 0); }
+function phaseAt(m, w){
+  var T = TEMPO[m], k = 0;
+  while(k < T.length - 1 && w >= T[k].d){ w -= T[k].d; k++; }
+  var ph = T[k], f = Math.min(1, Math.max(0, w / ph.d));
+  return {k:k, ph:ph, p: reduced ? ph.b : ph.a + (ph.b - ph.a) * ease(f)};
+}
+function second(){ return state.stage === 3 ? 'thrust' : 'bridge'; }
+function coachSteps(){
+  var n = stage().sets, b = second(), rest = REST_SECONDS * 1000, out = [{type:'setup'}];
+  out.push({type:'getset', move:'squat', warm:true, ms:5000});
+  out.push({type:'reps', move:'squat', warm:true, reps:6});
+  for(var k = 1; k <= n; k++){
+    out.push({type:'getset', move:'squat', set:k, ms: k === 1 ? 7000 : 5000});
+    out.push({type:'reps', move:'squat', set:k});
+    out.push({type:'rest', next:b, ms:rest});
+    out.push({type:'getset', move:b, set:k, ms:7000});
+    out.push({type:'reps', move:b, set:k});
+    if(k < n) out.push({type:'rest', next:'squat', ms:rest});
+  }
+  out.push({type:'done'});
+  return out;
+}
+function kgText(m, w){
+  if(m === 'squat') return w > 0 ? w + ' kg dumbbell' : 'no weight';
+  if(m === 'bridge') return w > 0 ? w + ' kg dumbbell on your hips' : 'bodyweight';
+  return w + ' kg bar';
+}
+
+/* ---------- coach: voice ---------- */
+var synth = null;
+try{ synth = window.speechSynthesis || null; }catch(e){}
+var co = {steps:[], i:0, t0:0, paused:false, pauseAt:0, raf:0, voice:true, said:{}, sets:{}, orig:{}, stopArmed:false, lock:null, logged:false};
+var vPref = readLocal(LS_VOICE);
+if(vPref === false) co.voice = false;
+$('cVoice').checked = co.voice;
+if(!synth) $('cVoiceRow').hidden = true;
+
+function say(text){
+  if(!co.voice || !synth || !text) return;
+  try{
+    if(synth.speaking || synth.pending) synth.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.rate = 1.05;
+    synth.speak(u);
+  }catch(e){}
+}
+function sayOnce(key, text){ if(co.said[key]) return; co.said[key] = true; say(text); }
+function hush(){ if(synth){ try{ synth.cancel(); }catch(e){} } }
+
+/* ---------- coach: running ---------- */
+var shown = {};
+function put(id, html){ if(shown[id] === html) return; shown[id] = html; $(id).innerHTML = html; }
+function cur(){ return co.steps[co.i]; }
+function elapsed(){ return (co.paused ? co.pauseAt : Date.now()) - co.t0; }
+function workSets(){ var n = 0; Object.keys(co.sets).forEach(function(k){ n += co.sets[k]; }); return n; }
+
+function stepTo(i){
+  co.i = Math.min(i, co.steps.length - 1);
+  co.t0 = Date.now(); co.said = {}; co.paused = false; co.stopArmed = false; shown = {};
+  var st = cur();
+  $('cProg').style.width = Math.round(100 * co.i / (co.steps.length - 1)) + '%';
+  $('cSetup').hidden = st.type !== 'setup';
+  $('cDone').hidden = st.type !== 'done';
+  $('cRun').hidden = st.type === 'setup' || st.type === 'done';
+  $('cPause').textContent = 'Pause';
+  if(st.type === 'getset'){ try{ if(navigator.vibrate) navigator.vibrate(180); }catch(e){} }
+  if(st.type === 'setup') paintSetup();
+  else if(st.type === 'done') paintDone();
+  else paintStep(st);
+  renderClose();
+}
+function paintSetup(){
+  $('cStage').textContent = 'Before you start';
+  $('cName').textContent = 'Set up in 30 seconds';
+  $('cSetupKg').textContent = weightOf('squat') + ' kg';
+}
+function paintStep(st){
+  var m = st.type === 'rest' ? st.next : st.move, mv = MOVES[m], label;
+  if(st.type === 'rest') label = 'Rest. Next up:';
+  else if(st.warm) label = 'Warm-up';
+  else label = 'Set ' + st.set + ' of ' + stage().sets;
+  $('cStage').textContent = label;
+  var amount = st.warm ? 'no weight, 6 slow reps' : kgText(m, weightOf(m)) + ', ' + (st.reps || repsOf(m)) + ' reps';
+  $('cName').innerHTML = esc(mv.name) + '<span>' + esc(amount) + '</span>';
+  $('cChips').innerHTML = chips(mv);
+  var tips = st.type === 'rest' ? mv.fix : (st.type === 'getset' ? [mv.setup] : []);
+  if(st.type === 'getset' && photoNote(m)) tips = tips.concat([photoNote(m)]);
+  $('cFix').innerHTML = tips.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('');
+  $('cNext').textContent = st.type === 'reps' ? 'Set done' : (st.type === 'rest' ? 'Skip rest' : 'Start now');
+  if(st.type === 'rest') put('cCue', 'If it feels off:');
+  figDraw(m, 0, !!st.warm);
+  var photo = st.type !== 'reps';
+  $('cFig').style.display = photo ? 'none' : '';
+  $('cPhoto').innerHTML = photo ? photoHTML(m) : '';
+}
+function frame(){
+  co.raf = 0;
+  if(!$('coach').classList.contains('open')) return;
+  var st = cur();
+  if(st && !co.paused){
+    var el = elapsed();
+    if(st.type === 'getset') runGetset(st, el);
+    else if(st.type === 'reps') runReps(st, el);
+    else if(st.type === 'rest') runRest(st, el);
+  }
+  co.raf = requestAnimationFrame(frame);
+}
+function getsetCue(st){
+  if(st.move === 'squat') return st.warm ? 'Stand in front of the bench' : (st.set === 1 ? 'Grab the dumbbell' : 'Dumbbell to your chest');
+  return st.move === 'bridge' ? 'Lie down, feet flat' : 'Back on the bench, bar on your hips';
+}
+function introLine(st){
+  if(st.warm) return 'Warm up. Six slow squats to the bench. No weight.';
+  var extra = st.move === 'squat' ? (st.set === 1 ? ' Grab the dumbbell.' : '') : (st.move === 'bridge' ? ' Lie down. Feet flat.' : ' Back on the bench.');
+  return 'Set ' + st.set + '. ' + SPOKEN[st.move] + '.' + extra;
+}
+function runGetset(st, el){
+  put('cBig', String(Math.max(1, Math.ceil((st.ms - el) / 1000))));
+  put('cCue', getsetCue(st));
+  sayOnce('intro', introLine(st));
+  if(el >= st.ms) stepTo(co.i + 1);
+}
+function runReps(st, el){
+  var total = st.reps || repsOf(st.move), per = repMs(st.move), rep = Math.floor(el / per);
+  if(rep >= total){ completeSet(st); stepTo(co.i + 1); return; }
+  var a = phaseAt(st.move, el - rep * per);
+  figDraw(st.move, a.p, !!st.warm);
+  put('cBig', (rep + 1) + '<small> / ' + total + '</small>');
+  put('cCue', a.ph.cue);
+  var key = rep + ':' + a.k;
+  if(!co.said[key]){
+    co.said[key] = true;
+    var line = a.ph.say || '';
+    if(rep === 0 && a.k === 0) line = FIRST_SAY[st.move];
+    if(a.ph.count) line = rep + 1 === total ? (rep + 1) + '. Set done.' : String(rep + 1);
+    say(line);
+  }
+}
+function runRest(st, el){
+  var left = Math.max(0, Math.ceil((st.ms - el) / 1000));
+  put('cBig', Math.floor(left / 60) + ':' + pad(left % 60));
+  if(el > 900) sayOnce('rest', 'Rest. Next up, ' + SPOKEN[st.next] + '.');
+  if(st.ms - el <= 10000) sayOnce('ten', 'Ten seconds.');
+  if(el >= st.ms) stepTo(co.i + 1);
+}
+function completeSet(st){ if(!st.warm) co.sets[st.move] = (co.sets[st.move] || 0) + 1; }
+function pause(){
+  if(co.paused) return;
+  co.paused = true; co.pauseAt = Date.now();
+  $('cPause').textContent = 'Resume';
+  hush();
+}
+function resume(){
+  if(!co.paused) return;
+  co.t0 += Date.now() - co.pauseAt; co.paused = false;
+  $('cPause').textContent = 'Pause';
+}
+
+/* ---------- coach: logging and feedback ---------- */
+function logCoach(){
+  if(co.logged) return;
+  var lifts = {}, total = 0;
+  Object.keys(co.sets).forEach(function(id){
+    var n = co.sets[id];
+    if(n){ lifts[id] = {kg: weightOf(id), sets: n}; total += n; }
+  });
+  if(!total) return;
+  co.logged = true;
+  var t = Date.now();
+  state.sessions.push({id: t.toString(36), at: t, date: todayKey(), mode: 'mini', stage: state.stage, sets: total, lifts: lifts, coach: true});
+  if(state.sessions.length > 300) state.sessions = state.sessions.slice(-300);
+  save();
+  renderAll();
+}
+function paintDone(){
+  logCoach();
+  var total = workSets();
+  if(co.lock){ try{ co.lock.release(); }catch(e){} co.lock = null; }
+  $('cStage').textContent = 'Done';
+  if(!total){
+    $('cName').textContent = 'Nothing logged this time';
+    $('cDoneLine').textContent = 'No working sets were finished. Tomorrow, just get to set 1.';
+    $('cFb').innerHTML = '';
+    return;
+  }
+  say('Done. That\'s a lift.');
+  $('cName').textContent = 'That\'s a lift.';
+  $('cDoneLine').textContent = 'Logged: 10-minute version, ' + total + (total === 1 ? ' set. ' : ' sets. ') + streakText(streakInfo());
+  var opts = [['easy','Too easy'], ['right','Just right'], ['hard','Too hard']];
+  $('cFb').innerHTML = Object.keys(co.sets).filter(function(m){ return co.sets[m]; }).map(function(m){
+    return '<div class="fbrow" data-m="' + m + '"><p class="fbq">How did the ' + PLURAL[m] + ' feel?</p><div class="seg">' +
+      opts.map(function(o){ return '<button type="button" data-how="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('') +
+      '</div><p class="fine fbmsg"></p></div>';
+  }).join('');
+}
+function adjust(m, how){
+  if(!co.orig[m]) co.orig[m] = {r: repsOf(m), w: weightOf(m)};
+  var o = co.orig[m], step = MOVES[m].step, msg;
+  state.reps[m] = o.r; state.weights[m] = o.w;
+  if(how === 'easy'){
+    if(o.r < 12){ state.reps[m] = 12; msg = 'Next time: 12 reps a set.'; }
+    else { state.weights[m] = Math.round((o.w + step) * 10) / 10; state.reps[m] = 10; msg = 'Next time: ' + kgText(m, state.weights[m]) + ', back to 10 reps.'; }
+  } else if(how === 'hard'){
+    if(o.r > 10){ state.reps[m] = 10; msg = 'Next time: back to 10 reps.'; }
+    else if(o.w > 0){ state.weights[m] = Math.max(0, Math.round((o.w - step) * 10) / 10); msg = 'Next time: ' + kgText(m, state.weights[m]) + '.'; }
+    else { msg = 'Same again next time. Go slower and read the fixes on the rest screens.'; }
+  } else { msg = 'Same again next time.'; }
+  save();
+  renderList();
+  return msg;
+}
+$('cFb').addEventListener('click', function(ev){
+  var b = ev.target.closest('button[data-how]');
+  if(!b) return;
+  var row = b.closest('[data-m]');
+  var msg = adjust(row.getAttribute('data-m'), b.getAttribute('data-how'));
+  Array.prototype.forEach.call(row.querySelectorAll('button[data-how]'), function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+  row.querySelector('.fbmsg').textContent = msg;
+});
+
+/* ---------- coach: open, close, buttons ---------- */
+function renderClose(){
+  var st = cur(), b = $('cClose');
+  if(!st) return;
+  if(st.type === 'done' || st.type === 'setup'){ b.textContent = 'Close'; return; }
+  var n = workSets();
+  if(!co.stopArmed){ b.textContent = 'Stop'; return; }
+  b.textContent = n ? 'Tap again: stop and log ' + n + (n === 1 ? ' set' : ' sets') : 'Tap again to stop';
+}
+function openCoach(){
+  co.steps = coachSteps(); co.sets = {}; co.orig = {}; co.logged = false;
+  $('coach').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  stepTo(0);
+  if(!co.raf) co.raf = requestAnimationFrame(frame);
+  try{ $('cGo').focus(); }catch(e){}
+}
+function closeCoach(){
+  $('coach').classList.remove('open');
+  document.body.style.overflow = '';
+  if(co.raf){ cancelAnimationFrame(co.raf); co.raf = 0; }
+  hush();
+  if(co.lock){ try{ co.lock.release(); }catch(e){} co.lock = null; }
+  try{ $('coachStart').focus(); }catch(e){}
+}
+$('coachStart').addEventListener('click', openCoach);
+$('cGo').addEventListener('click', function(){
+  co.voice = $('cVoice').checked;
+  say('Let\'s go.');
+  try{
+    if(navigator.wakeLock && navigator.wakeLock.request){
+      navigator.wakeLock.request('screen').then(function(l){ co.lock = l; }, function(){});
+    }
+  }catch(e){}
+  stepTo(co.i + 1);
+});
+$('cVoice').addEventListener('change', function(){
+  co.voice = this.checked;
+  writeLocal(LS_VOICE, co.voice);
+  if(!co.voice) hush();
+});
+$('cPause').addEventListener('click', function(){ if(co.paused) resume(); else pause(); });
+$('cNext').addEventListener('click', function(){
+  var st = cur();
+  if(!st) return;
+  if(st.type === 'reps') completeSet(st);
+  stepTo(co.i + 1);
+});
+$('cClose').addEventListener('click', function(){
+  var st = cur();
+  if(!st || st.type === 'done' || st.type === 'setup'){ closeCoach(); return; }
+  if(!co.stopArmed){ co.stopArmed = true; renderClose(); return; }
+  if(workSets()) stepTo(co.steps.length - 1);
+  else closeCoach();
+});
+$('cDoneClose').addEventListener('click', closeCoach);
+document.addEventListener('keydown', function(ev){
+  if(ev.key === 'Escape' && $('coach').classList.contains('open')) $('cClose').click();
+});
+document.addEventListener('visibilitychange', function(){
+  var st = cur();
+  if(document.hidden && $('coach').classList.contains('open') && st && (st.type === 'reps' || st.type === 'rest' || st.type === 'getset')) pause();
+});
+
+/* ---------- start ---------- */
+(function init(){
+  var saved = readLocal(LS_STATE);
+  if(saved && typeof saved === 'object'){
+    state.updated = saved.updated || 0;
+    if(typeof saved.stage === 'number') state.stage = saved.stage;
+    if(saved.weights && typeof saved.weights === 'object') state.weights = saved.weights;
+    if(saved.reps && typeof saved.reps === 'object') state.reps = saved.reps;
+    if(Array.isArray(saved.sessions)) state.sessions = saved.sessions;
+  }
+  var l = readLocal(LS_LIVE);
+  if(l && l.date === todayKey()){
+    live.date = l.date;
+    live.mode = l.mode === 'mini' ? 'mini' : 'full';
+    live.ticks = (l.ticks && typeof l.ticks === 'object') ? l.ticks : {};
+  }
+  renderAll();
+
+  try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); }catch(e){}
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  try{ if(new URLSearchParams(location.search).get('coach') === '1') openCoach(); }catch(e){}
+
+  if(!window.claude || typeof window.claude.use !== 'function'){ setNote('local'); return; }
+  var waitTimer = setTimeout(function(){ if(!synced) setNote('waiting'); }, 10000);
+  window.claude.use('db').then(function(db){
+    if(!db){ clearTimeout(waitTimer); setNote('local'); return; }
+    ref = db.doc('log/main');
+    return ref.get().then(function(snap){
+      clearTimeout(waitTimer);
+      var needsPush = false;
+      if(snap && snap.exists){ needsPush = mergeRemote(clone(snap.data())); }
+      else { needsPush = state.sessions.length > 0 || state.updated > 0; }
+      synced = true;
+      writeLocal(LS_STATE, state);
+      setNote('synced');
+      renderAll();
+      if(needsPush) pushRemote();
+    });
+  }).catch(function(){ clearTimeout(waitTimer); setNote('local'); });
+})();
+
+})();
+</script>
+</body>
+</html>

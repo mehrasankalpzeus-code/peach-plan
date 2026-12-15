@@ -1,0 +1,25 @@
+{
+  "name": "Peach Plan",
+  "short_name": "Peach Plan",
+  "description": "Three lifts a week, with a 10-minute coach that talks you through every rep.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f1f6",
+  "theme_color": "#f3f1f6",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {
+      "name": "Start the 10-minute coach",
+      "short_name": "10-min coach",
+      "url": "./?coach=1",
+      "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]
+    }
+  ]
+}
